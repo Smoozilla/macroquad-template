@@ -36,16 +36,21 @@ impl Game {
         }
         self.state.update();
         self.input.update(&mut self.state);
-        self.accumulator += self.state.delta;
-
-        //afix the update
-        self.state.delta = FIXED_DELTA_TIME;
-        while self.accumulator >= self.state.delta {
-            self.engine.update(&mut self.state);
-            self.accumulator -= self.state.delta;
-        }
         
-        self.state.ralpha = self.accumulator / self.state.delta;
+        // when paused, update does nothing, but draw still draws
+        if !self.state.paused && !self.state.gameover {
+            self.accumulator += self.state.delta;
+
+            //afix the update
+            self.state.delta = FIXED_DELTA_TIME;
+            while self.accumulator >= self.state.delta {
+                self.engine.update(&mut self.state);
+                self.accumulator -= self.state.delta;
+            }
+            
+            self.state.ralpha = self.accumulator / self.state.delta;
+        }
+
         self.engine.draw(&self.state);
     }
 }

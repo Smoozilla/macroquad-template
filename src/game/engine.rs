@@ -23,11 +23,7 @@ impl Engine {
     }
 
     pub fn update(&mut self, state:&mut State) {
-        // when paused, update does nothing, but draw still draws
-        if state.paused || state.gameover { return; }
-
         self.spawn_pickups(state);
-
         self.update_behaviour(state);
         self.update_movement(state);
         self.update_mobiles(state);
@@ -84,6 +80,8 @@ impl Engine {
 
     fn update_movement(&mut self, state:&mut State) {
         for i in 0..self.mobiles.len() { //yes this is less rust 'safe' but this is a borrow fighting nightmare otherwise. just be careful and smart, and all good.
+            // since a mobile can be removed during the loop, double check the i is safe to use still
+            if i >= self.mobiles.len() { return; }
             //cache previous movement before movement
             self.mobiles[i].prev_pos = self.mobiles[i].position;
             if let Some(target) = self.mobiles[i].target {
