@@ -1,4 +1,4 @@
-use macroquad::{audio::play_sound_once, prelude::*};
+use macroquad::{audio::{PlaySoundParams, play_sound}, prelude::*};
 
 use crate::game::data::{Data, sounds::SoundID};
 
@@ -77,9 +77,13 @@ impl State {
         self.time += self.delta;
         if !self.paused { self.game_time += self.delta; }
     }
-    pub fn play_sound(&self, soundid:SoundID) {
-        if let Some(sound) = self.data.sounds.get(&soundid) {
-            play_sound_once(sound, self.settings.volume * soundid.default_volume());
-        }
+    pub fn play_sound(&self, soundid: SoundID) {
+            if let Some(sound) = self.data.sounds.get(&soundid) {
+                let params = PlaySoundParams {
+                    volume: self.settings.volume * soundid.default_volume(),
+                    ..PlaySoundParams::default()
+                };
+                play_sound(sound, params);
+            }
     }
 }
